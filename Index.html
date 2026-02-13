@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>QVEEZZ — DIGITAL PRODUCTION 2026</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ---------- ПЕРЕМЕННЫЕ ---------- */
+        :root {
+            --bg-black: #050505;
+            --matte-black: #0a0a0a;
+            --neon-blue: #005eff;
+            --neon-blue-soft: rgba(0, 94, 255, 0.3);
+            --text-white: #ffffff;
+            --text-grey: #666666;
+            --font-main: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --unified-card-width: 400px;
+            --section-padding: 80px 40px;
+            --section-padding-mobile: 60px 20px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-black);
+            color: var(--text-white);
+            font-family: var(--font-main);
+            overflow: hidden;
+        }
+
+        .matte-grid-overlay {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(var(--neon-blue-soft) 1px, transparent 1px),
+                linear-gradient(90deg, var(--neon-blue-soft) 1px, transparent 1px);
+            background-size: 60px 60px;
+            opacity: 0.1;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .site-header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 30px 40px;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand-logo {
+            font-weight: 900;
+            font-size: 1.3rem;
+            letter-spacing: 6px;
+        }
+
+        .social-nav {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-social-link {
+            color: var(--text-grey);
+            font-size: 1.2rem;
+            transition: 0.3s;
+            text-decoration: none;
+        }
+
+        .nav-social-link:hover {
+            color: var(--neon-blue);
+            transform: translateY(-4px);
+        }
+
+        .viewport {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        .world {
+            display: flex;
+            height: 100vh;
+            width: fit-content;
+            will-change: transform;
+            position: relative;
+        }
+
+        .section {
+            width: 100vw;
+            height: 100vh;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            padding: var(--section-padding);
+            overflow: visible;
+            z-index: 2;
+        }
+
+        /* --- ГЛАВНЫЙ ЭКРАН: ТЕКСТ СЛЕВА, ТАКОЙ ЖЕ КАК БЫЛ, НО КРАСИВЫЕ ПЕРЕНОСЫ --- */
+        .section-hero {
+            justify-content: center;
+            align-items: flex-start;
+            text-align: left;
+            padding-left: 40px;
+        }
+
+        .hero-main-text {
+            width: 100%;
+        }
+
+        .hero-main-text h1 {
+            font-size: clamp(2rem, 5vw, 5.5rem); /* ВЕРНУЛ ИСХОДНЫЙ РАЗМЕР */
+            font-weight: 900;
+            line-height: 1.2;
+            max-width: none; /* УБРАЛ ОГРАНИЧЕНИЕ ШИРИНЫ — КАК БЫЛО */
+            margin: 0;
+            text-transform: uppercase;
+            opacity: 0;
+            animation: textFadeIn 2.5s ease-out forwards;
+            text-align: left;
+            word-break: normal;
+            overflow-wrap: break-word;
+            hyphens: auto;
+        }
+
+        @keyframes textFadeIn {
+            0% { opacity: 0; transform: translateY(20px); filter: blur(10px); }
+            100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+
+        .hero-sub {
+            margin-top: 30px;
+            font-family: var(--font-mono);
+            color: var(--neon-blue);
+            letter-spacing: 4px;
+            font-size: clamp(0.7rem, 1.2vw, 1rem);
+            opacity: 0;
+            animation: textFadeIn 2.5s ease-out 0.5s forwards;
+            text-align: left;
+        }
+
+        .floating-avatars-world {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            width: 100%; 
+            height: 100%;
+        }
+
+        .floating-avatar {
+            position: absolute;
+            border-radius: 50%;
+            background-size: cover;
+            background-position: center;
+            background-image: url('img/motya.png');
+            filter: blur(2px);
+            animation: floatSmooth infinite ease-in-out;
+            will-change: transform;
+            opacity: 0.25;
+        }
+
+        @keyframes floatSmooth {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(50px, 30px) scale(1.1); }
+            100% { transform: translate(0, 0) scale(1); }
+        }
+
+        .gallery-title-wrapper {
+            margin-bottom: 20px;
+            flex-shrink: 0;
+            text-align: left;
+            width: 100%;
+            padding-left: 0;
+        }
+
+        .g-tag {
+            font-family: var(--font-mono);
+            color: var(--text-grey);
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            display: block;
+        }
+
+        .g-title {
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            font-weight: 900;
+            margin-top: 8px;
+        }
+
+        .gallery-container {
+            display: flex;
+            gap: 25px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            margin-left: -40px;
+            margin-right: -40px;
+            padding-top: 40px; 
+            padding-bottom: 40px;
+            padding-left: 40px;
+            padding-right: 150px;
+            width: auto;
+            flex: 0 0 auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .gallery-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .p-card {
+            background: var(--matte-black);
+            border: 1px solid #151515;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            width: var(--unified-card-width);
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.7s cubic-bezier(0.23, 1, 0.32, 1), 
+                        transform 0.7s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+            z-index: 2;
+            padding: 20px;
+            cursor: pointer;
+        }
+
+        .p-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .blue-neon-card {
+            transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+        }
+
+        .blue-neon-card:hover {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 30px rgba(0, 94, 255, 0.2);
+            transform: scale(1.02) translateY(-8px);
+            z-index: 20;
+        }
+
+        .p-img {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background-size: cover;
+            background-position: center;
+            background-color: #111;
+            margin-bottom: 15px;
+        }
+
+        .p-info .p-category {
+            font-family: var(--font-mono);
+            color: var(--neon-blue);
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .p-info .p-artist {
+            font-size: 1.6rem;
+            font-weight: 900;
+            line-height: 1.2;
+            word-break: break-word;
+            text-transform: uppercase;
+        }
+
+        .section-shop {
+            align-items: center;
+            justify-content: center;
+        }
+
+        .shop-card-integrated {
+            background: var(--matte-black);
+            border: 1px solid #1a1a1a;
+            padding: 50px 60px;
+            max-width: 850px;
+            transition: 0.4s;
+            width: 90%;
+            position: relative;
+            z-index: 5;
+        }
+
+        .shop-card-integrated:hover {
+            border-color: var(--neon-blue);
+        }
+
+        .shop-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-family: var(--font-mono);
+            color: var(--text-grey);
+            margin-bottom: 25px;
+        }
+
+        .blue-icon { color: var(--neon-blue); }
+
+        .shop-card-integrated h2 {
+            font-size: clamp(2rem, 5vw, 3.8rem);
+            margin-bottom: 20px;
+            font-weight: 900;
+        }
+
+        .shop-btn {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 18px 40px;
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+            text-decoration: none;
+            font-weight: 900;
+            transition: 0.3s;
+        }
+
+        .shop-btn:hover {
+            background: var(--neon-blue);
+            color: black;
+            box-shadow: 0 0 40px var(--neon-blue);
+        }
+
+        .section-contacts {
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .contact-box {
+            display: flex;
+            flex-direction: column;
+            margin-top: 15vh;
+            position: relative;
+            z-index: 5;
+        }
+
+        .c-label {
+            font-family: var(--font-mono);
+            color: var(--neon-blue);
+            margin-bottom: 15px;
+        }
+
+        .contact-link {
+            font-size: clamp(3rem, 8vw, 7rem);
+            font-weight: 900;
+            color: var(--text-white);
+            text-decoration: none;
+            line-height: 1;
+            border-bottom: 8px solid var(--neon-blue);
+            transition: 0.2s;
+            word-break: break-word;
+        }
+
+        .contact-link:hover { color: var(--neon-blue); }
+
+        .contact-footer-info {
+            margin-top: 35px;
+            font-family: var(--font-mono);
+            color: var(--text-grey);
+            line-height: 1.8;
+        }
+
+        .bottom-footer {
+            position: absolute;
+            bottom: 40px;
+            left: 50px;
+            right: 50px;
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-grey);
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            z-index: 5;
+        }
+
+        .lightbox {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.96);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .lightbox.active {
+            display: flex;
+        }
+
+        .lightbox img {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+            border: 3px solid var(--neon-blue);
+            box-shadow: 0 0 40px rgba(0, 94, 255, 0.4);
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 30px;
+            right: 40px;
+            color: var(--neon-blue);
+            font-size: 3.5rem;
+            font-weight: 300;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .lightbox-close:hover {
+            color: white;
+            transform: scale(1.2);
+        }
+
+        @media screen and (max-width: 1400px) {
+            :root { --unified-card-width: 350px; }
+        }
+        @media screen and (max-width: 1100px) {
+            :root { --unified-card-width: 300px; }
+        }
+        @media screen and (max-width: 800px) {
+            :root { --unified-card-width: 280px; }
+            .section { 
+                padding: var(--section-padding-mobile); 
+            }
+            .section-hero {
+                padding-left: 20px;
+            }
+            .gallery-container {
+                margin-left: -20px;
+                margin-right: -20px;
+                padding-left: 20px;
+                padding-right: 80px;
+            }
+            .hero-main-text h1 {
+                max-width: none;
+                font-size: clamp(2rem, 6vw, 3rem);
+            }
+            .contact-link { font-size: 3.5rem; border-bottom-width: 5px; }
+            .bottom-footer { left: 20px; right: 20px; flex-direction: column; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="matte-grid-overlay"></div>
+
+    <header class="site-header">
+        <div class="header-content">
+            <div class="brand-logo">QVEEZZ</div>
+            <nav class="social-nav">
+                <a href="https://ru.pinterest.com/qveezz/" target="_blank" class="nav-social-link"><i class="fa-brands fa-pinterest-p"></i></a>
+                <a href="https://t.me/qqveezz" target="_blank" class="nav-social-link"><i class="fa-brands fa-telegram"></i></a>
+                <a href="https://www.instagram.com/qveezzdesigner?igsh=d3FiZmlrZWxvdDVu&utm_source=qr" target="_blank" class="nav-social-link"><i class="fa-brands fa-instagram"></i></a>
+                <a href="https://genius.com/artists/Qveezz" target="_blank" class="nav-social-link"><i class="fa-solid fa-music"></i></a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="viewport">
+        <div class="world" id="world">
+
+            <div class="floating-avatars-world" id="flying-avatars-world"></div>
+
+            <!-- ========== ГЛАВНЫЙ ЭКРАН: ТЕКСТ ТОЧНО ТАКОЙ ЖЕ, КАК В НАЧАЛЕ (БОЛЬШОЙ, БЕЗ ОГРАНИЧЕНИЙ) ========== -->
+            <section class="section section-hero">
+                <div class="hero-main-text">
+                    <h1>Создаю визуалы, которые помогают музыке звучать громче</h1>
+                    <div class="hero-sub">DESIGNED BY QVEEZZ © 2026 // VISUAL ARTIST</div>
+                </div>
+            </section>
+
+            <section class="section section-gallery">
+                <div class="gallery-title-wrapper">
+                    <span class="g-tag">SELECTEDWORKS</span>
+                    <h2 class="g-title">КАТАЛОГ РАБОТ</h2>
+                </div>
+                
+                <div class="gallery-container">
+                    <div class="p-card blue-neon-card">
+                        <div class="p-img" style="background-image: url('jupi.jpg');"></div>
+                        <div class="p-info">
+                            <span class="p-category">single</span>
+                            <h3 class="p-artist">ЮПИ, BOOGSHI</h3>
+                        </div>
+                    </div>
+                    <div class="p-card blue-neon-card">
+                        <div class="p-img" style="background-image: url('elox1m.jpg');"></div>
+                        <div class="p-info">
+                            <span class="p-category">single</span>
+                            <h3 class="p-artist">ELOX1M — ****</h3>
+                        </div>
+                    </div>
+                    <div class="p-card blue-neon-card">
+                        <div class="p-img" style="background-image: url('kurokov.jpg');"></div>
+                        <div class="p-info">
+                            <span class="p-category">single</span>
+                            <h3 class="p-artist">KUROKOV — ****</h3>
+                        </div>
+                    </div>
+                    <div class="p-card blue-neon-card">
+                        <div class="p-img" style="background-image: url('kokaa.jpg');"></div>
+                        <div class="p-info">
+                            <span class="p-category">single</span>
+                            <h3 class="p-artist">KOKAA — КАРИЕ ГЛАЗА</h3>
+                        </div>
+                    </div>
+                    <div class="p-card blue-neon-card">
+                        <div class="p-img" style="background-image: url('ahh.jpg');"></div>
+                        <div class="p-info">
+                            <span class="p-category">single</span>
+                            <h3 class="p-artist">AHHNAH — IN WINTER</h3>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section section-ready-covers">
+                <div class="gallery-title-wrapper">
+                    <span class="g-tag">AVAILABLENOW</span>
+                    <h2 class="g-title">ПРИМЕРЫ ПАКОВ</h2>
+                </div>
+                
+                <div class="gallery-container">
+                    <div class="p-card blue-neon-card" data-src="1.jpg">
+                        <div class="p-img" style="background-image: url('1.jpg');"></div>
+                        <div class="p-info">
+                            <span class="p-category">FOR SALE</span>
+                            <h3 class="p-artist">#1</h3>
+                        </div>
+                    </div>
+                    <div class="p-card blue-neon-card" data-src="2.jpg">
+                        <div class="p-img" style="background-image: url('2.jpg');"></div>
+                        <div class="p-info">
+                            <span class="p-category">FOR SALE</span>
+                            <h3 class="p-artist">#2</h3>
+                        </div>
+                    </div>
+                    <div class="p-card blue-neon-card" data-src="3.jpg">
+                        <div class="p-img" style="background-image: url('3.jpg');"></div>
+                        <div class="p-info">
+                            <span class="p-category">FOR SALE</span>
+                            <h3 class="p-artist">#3</h3>
+                        </div>
+                    </div>
+                    <div class="p-card blue-neon-card" data-src="4.jpg">
+                        <div class="p-img" style="background-image: url('4.jpg');"></div>
+                        <div class="p-info">
+                            <span class="p-category">FOR SALE</span>
+                            <h3 class="p-artist">#4</h3>
+                        </div>
+                    </div>
+                    <div class="p-card blue-neon-card" data-src="5.jpg">
+                        <div class="p-img" style="background-image: url('5.jpg');"></div>
+                        <div class="p-info">
+                            <span class="p-category">FOR SALE</span>
+                            <h3 class="p-artist">#5</h3>
+                        </div>
+                    </div>
+                    <div class="p-card blue-neon-card" data-src="6.jpg">
+                        <div class="p-img" style="background-image: url('6.jpg');"></div>
+                        <div class="p-info">
+                            <span class="p-category">FOR SALE</span>
+                            <h3 class="p-artist">#6</h3>
+                        </div>
+                    </div>
+                    <div class="p-card blue-neon-card" data-src="7.jpg">
+                        <div class="p-img" style="background-image: url('7.jpg');"></div>
+                        <div class="p-info">
+                            <span class="p-category">FOR SALE</span>
+                            <h3 class="p-artist">#7</h3>
+                        </div>
+                    </div>
+                    <div class="p-card blue-neon-card" data-src="8.jpg">
+                        <div class="p-img" style="background-image: url('8.jpg');"></div>
+                        <div class="p-info">
+                            <span class="p-category">FOR SALE</span>
+                            <h3 class="p-artist">#8</h3>
+                        </div>
+                    </div>
+                    <div class="p-card blue-neon-card" data-src="9.jpg">
+                        <div class="p-img" style="background-image: url('9.jpg');"></div>
+                        <div class="p-info">
+                            <span class="p-category">FOR SALE</span>
+                            <h3 class="p-artist">#9</h3>
+                        </div>
+                    </div>
+                    <div class="p-card blue-neon-card" data-src="10.jpg">
+                        <div class="p-img" style="background-image: url('10.jpg');"></div>
+                        <div class="p-info">
+                            <span class="p-category">FOR SALE</span>
+                            <h3 class="p-artist">#10</h3>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section section-shop">
+                <div class="shop-card-integrated">
+                    <div class="shop-header">
+                        <i class="fa-solid fa-cart-shopping blue-icon"></i>
+                        <span>MARKETPLACE</span>
+                    </div>
+                    <h2>Готовые обложки</h2>
+                    <p>Эксклюзивные концепты, которые можно забрать прямо сейчас. Без очереди, с твоим названием.</p>
+                    <a href="https://t.me/oblozhkiqveezz" target="_blank" class="shop-btn">
+                        ОТКРЫТЬ КАТАЛОГ В TG
+                    </a>
+                </div>
+            </section>
+
+            <section class="section section-contacts">
+                <div class="contact-box">
+                    <span class="c-label">LET'S WORK</span>
+                    <a href="https://t.me/qqveezz" class="contact-link">НАПИСАТЬ МНЕ</a>
+                    <div class="contact-footer-info">
+                        <p>TELEGRAM: @qqveezz</p>
+                        <p>EST. 2026 // MOSCOW</p>
+                    </div>
+                </div>
+
+                <footer class="bottom-footer">
+                    <div>© QVEEZZ DIGITAL</div>
+                    <div class="footer-links">
+                        <span>PINTEREST</span> / <span>TELEGRAM</span> / <span>INSTAGRAM</span>
+                    </div>
+                </footer>
+            </section>
+
+        </div>
+    </div>
+
+    <div class="lightbox" id="lightbox">
+        <span class="lightbox-close">&times;</span>
+        <img id="lightbox-img" src="" alt="">
+    </div>
+
+    <script>
+        (function() {
+            "use strict";
+
+            const container = document.getElementById('flying-avatars-world');
+            if (container) {
+                for (let i = 0; i < 60; i++) {
+                    const avatar = document.createElement('div');
+                    avatar.className = 'floating-avatar';
+                    const size = Math.floor(Math.random() * 70 + 60);
+                    avatar.style.width = size + 'px';
+                    avatar.style.height = size + 'px';
+                    avatar.style.left = Math.random() * 100 + '%';
+                    avatar.style.top = Math.random() * 100 + '%';
+                    avatar.style.animationDuration = (Math.random() * 15 + 20) + 's';
+                    avatar.style.animationDelay = (Math.random() * 5) + 's';
+                    avatar.style.opacity = Math.random() * 0.2 + 0.15;
+                    container.appendChild(avatar);
+                }
+            }
+
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImg = document.getElementById('lightbox-img');
+            const closeBtn = document.querySelector('.lightbox-close');
+            
+            if (lightbox && lightboxImg && closeBtn) {
+                const readyCards = document.querySelectorAll('.section-ready-covers .p-card');
+                readyCards.forEach(card => {
+                    card.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        const imgSrc = this.dataset.src;
+                        if (imgSrc) {
+                            lightboxImg.src = imgSrc;
+                            lightbox.classList.add('active');
+                        }
+                    });
+                });
+
+                lightbox.addEventListener('click', function(e) {
+                    if (e.target === lightbox || e.target === closeBtn) {
+                        lightbox.classList.remove('active');
+                        lightboxImg.src = '';
+                    }
+                });
+
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape' && lightbox.classList.contains('active')) {
+                        lightbox.classList.remove('active');
+                        lightboxImg.src = '';
+                    }
+                });
+            }
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.25 });
+            document.querySelectorAll('.p-card').forEach(el => {
+                observer.observe(el);
+            });
+
+            const world = document.getElementById('world');
+            if (!world) return;
+            const sections = document.querySelectorAll('.section');
+            let targetPos = 0;
+            let scrollPos = 0;
+            let maxScroll = (sections.length - 1) * window.innerWidth;
+
+            window.addEventListener('wheel', (e) => {
+                if (e.shiftKey) {
+                    const gallery = e.target.closest('.gallery-container');
+                    if (gallery) {
+                        const delta = e.deltaY > 0 ? 100 : -100;
+                        gallery.scrollLeft += delta;
+                        e.preventDefault();
+                    }
+                    return;
+                }
+
+                e.preventDefault();
+                targetPos += e.deltaY;
+                targetPos = Math.max(0, Math.min(targetPos, maxScroll));
+            }, { passive: false });
+
+            function update() {
+                scrollPos += (targetPos - scrollPos) * 0.08;
+                world.style.transform = `translateX(-${scrollPos}px)`;
+                requestAnimationFrame(update);
+            }
+            update();
+
+            window.addEventListener('resize', () => {
+                maxScroll = (sections.length - 1) * window.innerWidth;
+                targetPos = Math.min(targetPos, maxScroll);
+            });
+        })();
+    </script>
+</body>
+</html>
